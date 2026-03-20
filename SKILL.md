@@ -47,6 +47,11 @@ When invoked, parse the user's request to determine:
 
 3. Check if an `eval/` directory exists inside the skill folder with an `eval.json` file.
 
+4. **Check for learnings** — look for a `learnings/INDEX.md` file in the skill directory. If it exists, read it to understand known issues and effective patterns collected by `what-have-we-learned`. This informs your mutation strategy in Phase 3:
+   - HIGH impact unresolved learnings should be prioritized as mutation targets
+   - EFFECTIVE_PATTERN learnings flag instructions that should be preserved (do NOT modify them)
+   - EDGE_CASE learnings can be converted into additional eval assertions
+
 ## Phase 2: Create or Load Eval Assertions
 
 ### If `eval.json` exists:
@@ -88,8 +93,9 @@ Generate one by analyzing the skill's SKILL.md:
    - Process adherence (did it follow steps in order?)
    - Reference file usage (did it incorporate required context?)
 3. Create 3-5 diverse test prompts that exercise different aspects of the skill
-4. Assign 4-6 binary assertions per test prompt
-5. Write the `eval.json` to `<skill-directory>/eval/eval.json`
+4. **If `learnings/` exists**, convert EDGE_CASE and WRONG_ASSUMPTION learnings into additional test prompts and assertions. Real-world failure cases make the best evals.
+5. Assign 4-6 binary assertions per test prompt
+6. Write the `eval.json` to `<skill-directory>/eval/eval.json`
 
 **Rules for writing good assertions:**
 - Every assertion MUST be binary: answerable with true/false only
@@ -164,10 +170,12 @@ Analyze which assertions failed most frequently. Then make **ONE targeted change
 - If output is too long/short → add explicit length guidance
 - If a pattern keeps appearing that shouldn't → add a "DO NOT" rule
 - If the skill references files it's not using → reinforce the reference instruction
+- **If learnings exist** (`learnings/INDEX.md`), prioritize mutations that address HIGH impact unresolved learnings over random exploration. Use the "Suggested fix" from learning files as a starting point for mutations.
 
 **Mutation rules:**
 - Make only ONE change per iteration — isolate variables like a proper experiment
 - Never remove existing instructions that are working (assertions passing)
+- **Never modify instructions flagged as EFFECTIVE_PATTERN** in the learnings log — these are validated by real-world usage
 - Preserve the skill's core purpose and YAML frontmatter
 - Keep changes minimal and surgical
 - Add explicit examples when rules alone aren't enough
